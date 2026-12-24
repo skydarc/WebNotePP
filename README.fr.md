@@ -4,6 +4,8 @@
 
 Modifiez vos fichiers texte et votre code directement sur un NAS Synology, sans Docker. Dans File Station, faites un clic droit sur un fichier puis choisissez **Ouvrir avec WebNote++**. L’éditeur utilise les droits de votre compte DSM.
 
+![Éditeur JavaScript avec explorateur et liste des fonctions](docs/screenshots/editor-fr.png)
+
 ## Installation
 
 1. Téléchargez le [paquet WebNote++ 0.4.9](downloads/WebNotePP_0.4.9-1032_noarch.spk?raw=true) et vérifiez son [empreinte SHA-256](downloads/SHA256SUMS).
@@ -19,6 +21,18 @@ Le paquet noarch déclare DSM 7.1-42661 comme version minimale. L’intégration
 - Historique des versions et reprise d’une session synchronisée depuis un autre appareil avec le même compte DSM.
 
 **Avant de manipuler des fichiers sensibles**, vérifiez les options dans Préférences → Sessions. Les brouillons du navigateur et les copies synchronisées peuvent contenir des données en clair, y compris celles de fichiers locaux. Les préférences, l’historique et les sessions utilisent le dossier personnel `/home/webpad++/` lorsqu’il est disponible. La synchronisation de session ne remplace ni l’enregistrement du fichier ni une sauvegarde indépendante.
+
+## Aperçu
+
+Captures réalisées avec des fichiers de démonstration et une session DSM simulée.
+
+### Recherche dans les fichiers ouverts en thème sombre
+
+![Recherche dans les fichiers ouverts en thème sombre](docs/screenshots/search-fr.png)
+
+### Comparaison de deux versions d’un fichier JSON
+
+![Comparaison de deux versions d’un fichier JSON](docs/screenshots/compare-fr.png)
 
 ## Développement
 

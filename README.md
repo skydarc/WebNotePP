@@ -4,6 +4,8 @@
 
 Edit text and code directly on a Synology NAS. Right-click a file in File Station, open it in a DSM window or a browser tab, and save it with your DSM account. No Docker required.
 
+![JavaScript editor with file explorer and function list](docs/screenshots/editor-en.png)
+
 ## Install
 
 1. Download the [WebNote++ 0.4.9 package](downloads/WebNotePP_0.4.9-1032_noarch.spk?raw=true) and check its [SHA-256 checksum](downloads/SHA256SUMS).
@@ -19,6 +21,18 @@ The package declares DSM 7.1-42661 or later and uses the noarch format. File Sta
 - Reopen a synchronized session on another device with the same DSM account.
 
 **Before editing sensitive files**, review Preferences → Sessions. Browser drafts and synchronized session copies may contain plaintext, including content from local files. Preferences, history and sessions use the user's home folder under `/home/webpad++/` when available. Synchronizing a session does not save the original file. Keep separate backups.
+
+## Screenshots
+
+Screenshots use sample files and a simulated DSM session.
+
+### Search across open files in dark mode
+
+![Search across open files in dark mode](docs/screenshots/search-en.png)
+
+### Compare two versions of a JSON file
+
+![Compare two versions of a JSON file](docs/screenshots/compare-en.png)
 
 ## Build and test
 
