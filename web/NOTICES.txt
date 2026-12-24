@@ -1,0 +1,26 @@
+WebNote++ 0.4.9-1032
+Independent community project, unaffiliated with Synology or Notepad++.
+Combined distribution under GNU GPL version 3 (LICENSE). The following
+components retain their own copyright notices and license terms.
+Distribute the matching source archive together with the SPK.
+
+* Notepad++ by Don Ho and contributors, revision
+  40a34676a11f1debff47880b1e190ad327d5094f (recorded by prior releases)
+  https://github.com/notepad-plus-plus/notepad-plus-plus
+  Adapted interface translations since WebNote++ 0.2.0. See
+  LICENSE-NOTEPADPP.txt. The former toolbar PNGs were replaced with
+  redrawn SVG artwork in 0.1.4.
+* CodeMirror 5.58.3, Marijn Haverbeke and contributors, MIT.
+  LICENSE-CODEMIRROR.txt and individual source notices under vendor/.
+  Includes modes, addons, the material-darker theme credited to Mattia
+  Astorino and a customized selection highlighter.
+* TypeScript 5.8.3, Microsoft and contributors, Apache-2.0.
+  vendor/formatter/LICENSE.txt and vendor/formatter/ThirdPartyNoticeText.txt.
+* PostCSS 8.5.6, Andrey Sitnik and contributors, MIT.
+  vendor/formatter/LICENSE-POSTCSS.txt. Parser bundled for browsers,
+  with filesystem, URL, source map and terminal support disabled.
+  See bundle-postcss.cjs. The bundle includes readable module sources.
+* nanoid (MIT) and picocolors (ISC). See vendor/formatter/LICENSE-nanoid.txt
+  and vendor/formatter/LICENSE-picocolors.txt. Exact dependency versions
+  were not recorded in the original bundle.
+* Encoding tables generated using Python 3 codecs. See gen_encoding.py.

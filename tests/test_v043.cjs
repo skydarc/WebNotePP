@@ -1,0 +1,25 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(__dirname+'/../web/'+f,'utf8');
+const config=JSON.parse(read('config')),entry=config['FileStation-0409.js']['SYNO.WebNotePP.Application'].fb_extern[0];
+assert.equal(entry.dbclick,true);
+const urls=[],window={open(url){urls.push(url);return {focus(){}}},addEventListener(){}};
+vm.runInNewContext(read('FileStation-0409.js'),{window});
+const bridge=window.SYNO.WebNotePP;
+const path='/web/WOW + é/#test%.php', file={data:{isdir:false,path},get(k){return this.data[k]}};
+assert(bridge.checkFn({},[file]));
+for(const records of [[],[file,file],[{path,isdir:true}],[{path:'/web/../foo'}],[{path:'https://test/x'}]])assert(!bridge.checkFn({},records));
+bridge.launchFn([file]);assert.equal(urls.length,1);
+const location=new URL(urls[0],'https://test.invalid');
+assert.equal(location.search,'');
+let calls=[],ctx={window,location,URLSearchParams,NAS:true,workspaceReady:true,connected:false,history:{replaceState(){}},blank42:()=>false,saveWorkspace(){},run:fn=>fn(),nasOpen:async f=>calls.push(f.path)};
+const app=read('app-0409.js');
+vm.runInNewContext(app.slice(app.indexOf('const requests43='),app.indexOf('if(NAS){setInterval(()=>run(autoSync40)')),ctx);
+(async()=>{
+ await ctx.open43();assert.equal(calls.length,0);
+ ctx.connected=true;await ctx.open43();assert.deepEqual(calls,[path]);
+ const d={nasPath:path,dirty:true,text:'brouillon'};
+ Object.assign(ctx,{docs:[d],MAX:5242880,switchTo:x=>ctx.selected=x});
+ vm.runInNewContext(app.split('\n').find(l=>l.startsWith('async function nasOpen(')),ctx);
+ await ctx.nasOpen({path});assert.equal(ctx.selected,d);assert.equal(d.text,'brouillon');
+ console.log('OK menu, sélection, encodage, connexion différée et document déjà ouvert');
+})().catch(e=>{console.error(e);process.exit(1)});

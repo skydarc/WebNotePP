@@ -1,0 +1,49 @@
+{
+  ".url": {
+    "com.webnotepp.app": {
+      "type": "url",
+      "icon": "images/icon_{0}.png",
+      "title": "WebNote++",
+      "desc": "Éditeur de texte et de code",
+      "url": "/webman/3rdparty/WebNotePP/start.html",
+      "allUsers": true
+    }
+  },
+  "FileStation-0409.js": {
+    "SYNO.WebNotePP.Application": {
+      "type": "app",
+      "hidden": true,
+      "version": "0.4.9-1032",
+      "icon": "images/icon_{0}.png",
+      "title": "webnote:title",
+      "description": "WebNote++ · File Station",
+      "appWindow": "SYNO.WebNotePP.MainWindow",
+      "allowMultiInstance": true,
+      "allUsers": true,
+      "texts": "texts",
+      "fb_extern": [
+        {
+          "multiple": false,
+          "launchFn": "SYNO.WebNotePP.launchFn",
+          "checkFn": "SYNO.WebNotePP.checkFn",
+          "dir": false,
+          "icon": "images/icon_16.png",
+          "text": "webnote:open",
+          "dbclick": true,
+          "vfs": false
+        }
+      ],
+      "depend": [
+        "SYNO.WebNotePP.MainWindow"
+      ]
+    },
+    "SYNO.WebNotePP.MainWindow": {
+      "type": "lib",
+      "title": "webnote:title",
+      "texts": "texts",
+      "icon": "images/icon_{0}.png"
+    },
+    "SYNO.WebNotePP.launchFn": [],
+    "SYNO.WebNotePP.checkFn": []
+  }
+}

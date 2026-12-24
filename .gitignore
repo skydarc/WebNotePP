@@ -1,0 +1,7 @@
+*.spk
+*.zip
+__pycache__/
+*.pyc
+.DS_Store
+.env
+!downloads/*.spk

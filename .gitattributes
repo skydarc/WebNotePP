@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.gif binary
+web/vendor/formatter/*.txt -text
+*.spk binary

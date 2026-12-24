@@ -1,0 +1,31 @@
+<meta charset=utf-8><pre id=out></pre><iframe width=900 height=550 src=../mock.html></iframe>
+<script>
+let frame=document.querySelector('iframe'),w=frame.contentWindow;
+let log=x=>out.textContent+=x+'\n',sleep=n=>new Promise(r=>setTimeout(r,n));
+window.addEventListener('error',e=>log(e.message));
+async function wait(fn){for(let i=0;i<100;i++){if(fn())return;await sleep(100)}throw Error('timeout '+fn)}
+async function test(){
+ await wait(()=>w.test40?.ready);await sleep(250);
+ let t=w.test40;
+ log('ready '+t.getDocs().length);
+ let path='/Documents/demo.txt',text='été été étés abc abc abcdef';
+ await t.openFile(new w.File([text],'demo.txt'),{nasPath:path});
+ await wait(()=>t.m.length);
+ let ed=t.ed;
+ ed.focus();ed.setSelection({line:0,ch:0},{line:0,ch:3});await sleep(230);
+ log('occurrences été '+w.document.querySelectorAll('.cm-wn-occurrence').length);
+ t.openSearch();log('find '+w.document.querySelector('#srquery').value);
+ ed.setSelection({line:0,ch:12},{line:0,ch:15});t.openSearch('replace');log('replace '+w.document.querySelector('#srquery').value);
+ w.document.querySelector('#searchDialog').close();
+ ed.setCursor({line:0,ch:1});await sleep(160);log('cleared '+w.document.querySelectorAll('.cm-wn-occurrence').length);
+ t.makeDoc('brouillon','');t.ed.setValue('non enregistré');t.saveWorkspace();await t.flush42();
+ log('files '+t.m[0].files.length);saved.set(path,new TextEncoder().encode('écrasé'));
+ frame.src='../mock.html?2';await sleep(600);await wait(()=>w.test40?.ready);await sleep(250);
+ t=w.test40;log('new session '+t.getActive().name);await t.manager42();await sleep(300);
+ log(w.document.querySelector('#sessions42').innerText);
+ w.document.querySelector('#sessions42').close();await t.last42();
+ log('restored '+JSON.stringify(t.getDocs().map(d=>[d.name,d.doc.getValue(),d.dirty])));
+ log('original '+new TextDecoder().decode(saved.get(path)));
+}
+test().catch(e=>log(e.stack))
+</script>
