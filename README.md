@@ -1,6 +1,6 @@
 # WebNote++
 
-[Français](README.fr.md) · [Download the DSM package](downloads/WebNotePP_0.4.9-1032_noarch.spk?raw=true) · [Release history](README_FR.txt)
+[Français](README.fr.md) · [Download the DSM package](https://github.com/skydarc/WebNote-/releases/download/v0.4.9/WebNotePP_0.4.9-1032_noarch.spk) · [Release history](README_FR.txt)
 
 Edit text and code directly on a Synology NAS. Right-click a file in File Station, open it in a DSM window or a browser tab, and save it with your DSM account. No Docker required.
 
@@ -8,7 +8,7 @@ Edit text and code directly on a Synology NAS. Right-click a file in File Statio
 
 ## Install
 
-1. Download the [WebNote++ 0.4.9 package](downloads/WebNotePP_0.4.9-1032_noarch.spk?raw=true) and check its [SHA-256 checksum](downloads/SHA256SUMS).
+1. Download the [WebNote++ 0.4.9 package](https://github.com/skydarc/WebNote-/releases/download/v0.4.9/WebNotePP_0.4.9-1032_noarch.spk) and check its [SHA-256 checksum](downloads/SHA256SUMS).
 2. In DSM, open **Package Center → Manual Install**, select the package and review the prompts.
 3. Refresh the DSM desktop and launch **WebNote++**. Choose the File Station integration and window behavior in Preferences.
 

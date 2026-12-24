@@ -1,6 +1,6 @@
 # WebNote++
 
-[English](README.md) · [Télécharger le paquet DSM](downloads/WebNotePP_0.4.9-1032_noarch.spk?raw=true) · [Historique des versions](README_FR.txt)
+[English](README.md) · [Télécharger le paquet DSM](https://github.com/skydarc/WebNote-/releases/download/v0.4.9/WebNotePP_0.4.9-1032_noarch.spk) · [Historique des versions](README_FR.txt)
 
 Modifiez vos fichiers texte et votre code directement sur un NAS Synology, sans Docker. Dans File Station, faites un clic droit sur un fichier puis choisissez **Ouvrir avec WebNote++**. L’éditeur utilise les droits de votre compte DSM.
 
@@ -8,7 +8,7 @@ Modifiez vos fichiers texte et votre code directement sur un NAS Synology, sans 
 
 ## Installation
 
-1. Téléchargez le [paquet WebNote++ 0.4.9](downloads/WebNotePP_0.4.9-1032_noarch.spk?raw=true) et vérifiez son [empreinte SHA-256](downloads/SHA256SUMS).
+1. Téléchargez le [paquet WebNote++ 0.4.9](https://github.com/skydarc/WebNote-/releases/download/v0.4.9/WebNotePP_0.4.9-1032_noarch.spk) et vérifiez son [empreinte SHA-256](downloads/SHA256SUMS).
 2. Dans DSM, ouvrez le **Centre de paquets → Installation manuelle** et sélectionnez le SPK. Vérifiez les informations avant de valider.
 3. Actualisez le bureau DSM et ouvrez WebNote++. Dans **Paramètres → Préférences → Intégration DSM**, choisissez une fenêtre DSM ou un onglet du navigateur.
 
