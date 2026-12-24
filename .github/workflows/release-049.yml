@@ -19,7 +19,8 @@ jobs:
         run: |
           set -euo pipefail
           file=WebNotePP_0.4.9-1032_noarch.spk
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/downloads/$file?ref=$GITHUB_SHA" > "$file"
+          curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/downloads/$file" --output "$file"
           echo "d120ae6455229c1bd40d4b59f93366bd9879d483de0adfec6a7a1bd0f392d52a  $file" | sha256sum -c -
           gh release create v0.4.9 "$file" --target "$GITHUB_SHA" --title "WebNote++ 0.4.9 (build 1032)" --notes "Synology DSM 7.1+ · Install the .spk via Package Center → Manual Install. / Installez le .spk via Centre de paquets → Installation manuelle."
           test "$(gh release view v0.4.9 --json assets --jq '.assets[].name')" = "$file"
+          gh release view v0.4.9 --json url,assets --jq '{url,files:[.assets[]|{name,size,digest}]}'
