@@ -1,6 +1,6 @@
 # WebNote++
 
-[English](README.md) · [Télécharger le paquet DSM](https://github.com/skydarc/WebNote-/releases/download/v0.4.9/WebNotePP_0.4.9-1032_noarch.spk) · [Historique des versions](README_FR.txt)
+[English](README.md) · [Télécharger le paquet DSM](https://github.com/skydarc/WebNotePP/releases/download/v0.4.11/WebNotePP_0.4.11-1034_noarch.spk) · [Historique des versions](README_FR.txt)
 
 Modifiez vos fichiers texte et votre code directement sur un NAS Synology, sans Docker. Dans File Station, faites un clic droit sur un fichier puis choisissez **Ouvrir avec WebNote++**. L’éditeur utilise les droits de votre compte DSM.
 
@@ -8,7 +8,7 @@ Modifiez vos fichiers texte et votre code directement sur un NAS Synology, sans 
 
 ## Installation
 
-1. Téléchargez le [paquet WebNote++ 0.4.9](https://github.com/skydarc/WebNote-/releases/download/v0.4.9/WebNotePP_0.4.9-1032_noarch.spk) et vérifiez son [empreinte SHA-256](downloads/SHA256SUMS).
+1. Téléchargez le [paquet WebNote++ 0.4.11](https://github.com/skydarc/WebNotePP/releases/download/v0.4.11/WebNotePP_0.4.11-1034_noarch.spk) et vérifiez son [empreinte SHA-256](downloads/SHA256SUMS).
 2. Dans DSM, ouvrez le **Centre de paquets → Installation manuelle** et sélectionnez le SPK. Vérifiez les informations avant de valider.
 3. Actualisez le bureau DSM et ouvrez WebNote++. Dans **Paramètres → Préférences → Intégration DSM**, choisissez une fenêtre DSM ou un onglet du navigateur.
 
@@ -40,6 +40,6 @@ Sous Linux avec GNU tar, gzip et md5sum, lancez `sh BUILD.sh` à la racine du d�
 
 Projet indépendant de Synology et de Notepad++. Distribution sous [GPL v3](LICENSE). Consultez les [crédits et licences des composants](web/NOTICES.txt).
 
-[Contrôles avant diffusion](WebNotePP_0.4.9_controles.md) · [Confidentialité en anglais](SECURITY.md)
+[Contrôles avant diffusion](WebNotePP_0.4.11_controles.md) · [Confidentialité en anglais](SECURITY.md)
 
 Dans Préférences → Sessions, décochez **Inclure les fichiers locaux et les documents sans chemin NAS** pour les exclure des prochaines copies sur le NAS. La récupération locale reste active.
