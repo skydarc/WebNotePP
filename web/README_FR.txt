@@ -1,3 +1,12 @@
+WebNote++ 0.4.11-1034 · Version de test
+Dans Enregistrer sur le NAS, cliquez sur un partage puis sur les sous-dossiers. Cliquez sur NAS pour revenir aux partages. La saisie directe reste disponible.
+Glissez les onglets dans leur panneau avec le bouton gauche. Échap annule le déplacement.
+
+WebNote++ 0.4.10-1033 · Version de test
+Enregistrez vos documents avant la mise à jour et actualisez le bureau DSM.
+Enregistrer sous transmet un fichier nommé et demande à DSM de signaler les doublons. L’alerte affiche le chemin demandé et permet de le corriger.
+Déplacez un onglet en le déposant sur la moitié gauche ou droite d’un autre onglet du même panneau. Chaque panneau conserve son ordre dans la session.
+
 WebNote++ 0.4.9-1032 · Préparation à la diffusion
 Enregistrez les documents ouverts avant de mettre à jour le paquet, puis actualisez DSM.
 Les préférences de langue explicites sont conservées. Sans choix enregistré, un navigateur anglophone démarre en anglais.

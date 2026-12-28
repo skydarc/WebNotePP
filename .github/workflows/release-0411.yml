@@ -1,0 +1,27 @@
+name: Publish WebNote++ 0.4.11
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-0411.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository_id == '1510456152'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify and publish the DSM package
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=WebNotePP_0.4.11-1034_noarch.spk
+          curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/downloads/$file" --output "$file"
+          echo "56cd5146695f90f6b775860c5ca8f926ca32904e7b38b50f49708771ab0410e7  $file" | sha256sum -c -
+          gh release create v0.4.11 "$file" --target "$GITHUB_SHA" --title "WebNote++ 0.4.11" --notes "Browse DSM folders in Save to NAS and drag tabs to reorder them within each pane. This build also changes how new files are uploaded and shows the attempted destination on failure. Safari testing for DSM error 418 is still in progress. Save your work before updating and refresh DSM afterwards."
+          mkdir verify
+          gh release download v0.4.11 --pattern "$file" --dir verify
+          cmp "$file" "verify/$file"

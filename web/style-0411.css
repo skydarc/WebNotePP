@@ -125,3 +125,22 @@ main.dock-layout{flex-direction:column;position:relative;overflow:hidden}.dock-m
 }
 @media(max-width:520px){#menus .menu>button{padding-inline:5px}}
 @media print{#menuRow{display:none!important}}
+
+.viewtabs .tab[draggable=false]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.viewtabs .tab.insert-left{box-shadow:inset 3px 0 #168af5}
+.viewtabs .tab.insert-right{box-shadow:inset -3px 0 #168af5}
+
+.viewtabs .tab.moving-tab{opacity:.65;cursor:grabbing}
+#modal:has(.nas-picker){width:min(580px,94vw);max-width:94vw}
+#modalBody:has(.nas-picker){max-height:72vh}
+#modalBody .nas-path{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
+#modalBody .nas-path input{grid-column:1;min-width:0;width:100%}
+#modalBody .nas-path button{grid-column:2;grid-row:2;border:1px solid var(--line);font-size:16px}
+.nas-picker{margin:8px 0 12px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.nas-crumbs{display:flex;align-items:center;overflow:auto;background:var(--panel);gap:3px;padding:3px}
+.nas-crumbs button{white-space:nowrap;flex:none;font-weight:bold}
+.nas-picker button{color:inherit;padding:5px 9px}
+.nas-rows{height:clamp(100px,28vh,285px);overflow:auto;border-block:1px solid var(--line)}
+.nas-rows button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;min-height:29px}
+.nas-picker button:hover,.nas-picker button:focus-visible{background:color-mix(in srgb,#3589db 18%,var(--bg))}
+.nas-picker small{display:block;padding:5px 9px;overflow-wrap:anywhere}

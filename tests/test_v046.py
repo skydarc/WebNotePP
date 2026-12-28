@@ -21,7 +21,7 @@ def serve(route):
  if not f.is_file() or web.resolve() not in f.resolve().parents:return route.abort()
  body=f.read_bytes()
  if path=='index.html':body=body.replace(b'<head>',b'<head><script>'+mock.encode()+b'</script>')
- if path=='app-0409.js':body=body.replace(b'if(!NAS)window.wnReady?.();',b'window.api46={get docs(){return docs},get active(){return active},preferences20,applyLanguage,manager42,compare40,guardAccount49,useful42,prefs,checkSession};if(!NAS)window.wnReady?.();')
+ if path=='app-0411.js':body=body.replace(b'if(!NAS)window.wnReady?.();',b'window.api46={get docs(){return docs},get active(){return active},preferences20,applyLanguage,manager42,compare40,guardAccount49,useful42,prefs,checkSession};if(!NAS)window.wnReady?.();')
  route.fulfill(content_type=(mimetypes.guess_type(str(f))[0] or 'text/plain')+'; charset=utf-8',body=body)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])

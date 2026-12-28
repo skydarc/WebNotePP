@@ -1,4 +1,4 @@
-WebNote++ 0.4.9-1032
+WebNote++ 0.4.11-1034
 Independent community project, unaffiliated with Synology or Notepad++.
 Combined distribution under GNU GPL version 3 (LICENSE). The following
 components retain their own copyright notices and license terms.

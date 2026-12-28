@@ -1,4 +1,6 @@
 window.WN_LOCALES=window.WN_LOCALES||{};window.WN_LOCALES["en"]={
+  "DSM refuse le nom ou le chemin. Vérifiez le dossier et le nom du fichier.":"DSM rejected the name or path. Check the folder and file name.",
+  "Ce fichier existe déjà. Choisissez un autre nom.":"The file already exists. Choose a different name.",
   "Texte normal": "Plain text",
   "nouveau ": "new ",
   "Fermer ": "Close ",
@@ -620,7 +622,7 @@ Object.assign(window.WN_LOCALES.en,{
   "La version NAS a pu changer. Comparer les deux versions avant de décider ?": "The NAS file may have changed. Compare both versions first?",
   "Le chemin du document a changé.": "The document path changed.",
   "La sauvegarde locale est incomplète. Fermer et risquer de perdre les modifications ?": "The local backup is incomplete. Close and risk losing changes?",
-  "WebNote++ v0.4.9 — prototype Web indépendant, inspiré de Notepad++. Éditeur CodeMirror 5.58.3 (MIT), embarqué localement. Icônes SVG redessinées pour WebNote++ ; licence GPL-3.0, code source fourni. Aucune extension Windows. Mode NAS : API native File Station. Aucun transfert vers un service externe.": "WebNote++ v0.4.9 — Independent editor inspired by Notepad++. Bundled CodeMirror 5.58.3 (MIT). Redrawn SVG icons. GPL v3. Source included with the release. Uses the DSM File Station API."
+  "WebNote++ v0.4.11 — prototype Web indépendant, inspiré de Notepad++. Éditeur CodeMirror 5.58.3 (MIT), embarqué localement. Icônes SVG redessinées pour WebNote++ ; licence GPL-3.0, code source fourni. Aucune extension Windows. Mode NAS : API native File Station. Aucun transfert vers un service externe.": "WebNote++ v0.4.11 — Independent editor inspired by Notepad++. Bundled CodeMirror 5.58.3 (MIT). Redrawn SVG icons. GPL v3. Source included with the release. Uses the DSM File Station API."
 });
 
 Object.assign(window.WN_LOCALES.en,{

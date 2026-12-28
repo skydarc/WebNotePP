@@ -134,7 +134,76 @@ function fail(e){notify(e?.message||String(e));}
 function run(f){try{Promise.resolve(f()).catch(fail);}catch(e){fail(e);}}
 function makeDoc(name=trUi("nouveau ")+(++seq),text='',opts={}){const d={name,doc:new CodeMirror.Doc(text,opts.mode||(opts.nasPath||opts.handle||opts.encoding?modeFor(name):prefs.newMode)),encoding:opts.encoding||(prefs.newEncoding==='UTF-8 BOM'?'UTF-8':prefs.newEncoding),eol:opts.eol||prefs.newEol,bom:opts.bom!==undefined?!!opts.bom:!opts.encoding&&(prefs.newEncoding==='UTF-8 BOM'||prefs.newEncoding.startsWith('UTF-16')),handle:opts.handle||null,nasPath:opts.nasPath||null,dirty:false,metaDirty:false,baseline:0,stamp:opts.stamp||null};d.baseline=d.doc.changeGeneration(true);d.doc.on('change',(doc,c)=>{if(c.origin!=='setValue'&&c.origin!=='undo'&&c.origin!=='redo'){d.changeMarks??=[];d.changeMarks.push(doc.setBookmark(c.from,{insertLeft:true}));if(d.changeMarks.length>300)d.changeMarks.shift().clear();}docks?.schedule(true);d.dirty=!d.doc.isClean(d.baseline)||d.metaDirty;renderTabs();status();});docs.push(d);if(d.nasPath)rememberFile(d.nasPath);panes[current].items.push(d);switchTo(d);return d;}
 function switchTo(d,p=current){if(!d)return;if(!panes[p].items.includes(d))p=panes.findIndex(x=>x.items.includes(d));if(p<0)return;if(recording&&(d!==active||p!==current))stopMacro();current=p;cm=panes[p].ed;active=d;showPane(p,d);renderTabs();status();cm.refresh();if(!d.bytes)cm.focus();}
-function renderTabs(){syncTitle48();scheduleWorkspace();for(let i=0;i<panes.length;i++){const pane=panes[i],root=pane.tabs;root.replaceChildren();for(const d of pane.items){let t=document.createElement('div');t.className='tab'+(d===pane.selected?' active':'');if(validTabColor(d.tabColor))t.dataset.tabColor=d.tabColor;t.setAttribute('role','tab');t.setAttribute('aria-selected',d===pane.selected);t.tabIndex=0;t.title=d.nasPath||d.name;let label=document.createElement('span');label.textContent=(d.dirty&&prefs.dirtyTabs?'● ':'')+d.name+(d.bytes?' [HEX]':'');label.className=d.dirty?'dirty':'';let close=document.createElement('button');close.textContent='×';close.title=window.wnTranslate("Fermer ")+d.name;close.onclick=e=>{e.stopPropagation();run(()=>closeView(d,i));};t.append(label,close);t.onclick=()=>switchTo(d,i);t.ondblclick=e=>{if(prefs.doubleClose&&!e.target.closest('button'))run(()=>closeView(d,i));};t.oncontextmenu=e=>{e.preventDefault();tabContext(e,d,i);};t.onkeydown=e=>{if(e.target===t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();switchTo(d,i);}};root.append(t);}}}
+// A drag changes only the order of the source pane. Never serialize editor content.
+let tabDrag=null;
+function clearTabDrag(){
+ const g=tabDrag;
+ if(!g)return;
+ tabDrag=null;
+ g.events.abort();
+ cancelAnimationFrame(g.frame);
+ g.marker?.classList.remove('insert-left','insert-right');
+ g.tab.classList.remove('moving-tab');
+ if(g.tab.hasPointerCapture?.(g.id))g.tab.releasePointerCapture(g.id);
+}
+function bindTabDrag(tab,pane,doc){
+ tab.draggable=false;
+ tab.ondragstart=e=>e.preventDefault();
+ tab.onpointerdown=down=>{
+  if(down.button!==0||down.isPrimary===false||down.target.closest('button'))return;
+  clearTabDrag();
+  const root=pane.tabs,events=new AbortController(),opts={capture:true,signal:events.signal};
+  const g=tabDrag={events,tab,id:down.pointerId,x:down.clientX,y:down.clientY,slot:-1};
+  function locate(){
+   const bounds=root.getBoundingClientRect();
+   g.marker?.classList.remove('insert-left','insert-right');
+   g.slot=-1;
+   if(g.y<bounds.top-10||g.y>bounds.bottom+10||g.x<bounds.left-12||g.x>bounds.right+12)return;
+   const tabs=Array.from(root.children);
+   if(!tabs.length)return;
+   let slot=tabs.findIndex(t=>{const b=t.getBoundingClientRect();return g.x<b.left+b.width/2;});
+   if(slot<0)slot=tabs.length;
+   g.slot=slot;
+   g.marker=tabs[slot]||tabs.at(-1);
+   g.marker.classList.add(slot===tabs.length?'insert-right':'insert-left');
+  }
+  function scroll(){
+   if(g!==tabDrag)return;
+   const r=root.getBoundingClientRect();
+   const step=g.x<r.left+22?-9:g.x>r.right-22?9:0;
+   if(step&&g.slot>=0){root.scrollLeft+=step;locate();}
+   g.frame=requestAnimationFrame(scroll);
+  }
+  window.addEventListener('pointermove',e=>{
+   if(e.pointerId!==g.id)return;
+   if(!g.dragging){
+    if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<5)return;
+    g.dragging=true;
+    tab.classList.add('moving-tab');
+    try{tab.setPointerCapture(g.id);}catch{}
+    g.frame=requestAnimationFrame(scroll);
+   }
+   e.preventDefault();g.x=e.clientX;g.y=e.clientY;locate();
+  },opts);
+  window.addEventListener('pointerup',e=>{
+   if(e.pointerId!==g.id)return;
+   if(!g.dragging){clearTabDrag();return;}
+   g.x=e.clientX;g.y=e.clientY;locate();
+   const a=pane.items,from=a.indexOf(doc),index=g.slot-Number(from<g.slot);
+   clearTabDrag();
+   const suppress=ev=>{ev.preventDefault();ev.stopImmediatePropagation();};
+   tab.addEventListener('click',suppress,true);
+   setTimeout(()=>tab.removeEventListener('click',suppress,true),0);
+   if(from<0||index<0||index===from)return;
+   a.splice(from,1);a.splice(index,0,doc);
+   renderTabs();status();
+  },opts);
+  window.addEventListener('pointercancel',e=>{if(e.pointerId===g.id)clearTabDrag();},opts);
+  window.addEventListener('blur',clearTabDrag,{signal:events.signal});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')clearTabDrag();},opts);
+ };
+}
+function renderTabs(){clearTabDrag();syncTitle48();scheduleWorkspace();for(let i=0;i<panes.length;i++){const pane=panes[i],root=pane.tabs;root.replaceChildren();for(const d of pane.items){let t=document.createElement('div');t.className='tab'+(d===pane.selected?' active':'');if(validTabColor(d.tabColor))t.dataset.tabColor=d.tabColor;t.setAttribute('role','tab');t.setAttribute('aria-selected',d===pane.selected);t.tabIndex=0;t.title=d.nasPath||d.name;let label=document.createElement('span');label.textContent=(d.dirty&&prefs.dirtyTabs?'● ':'')+d.name+(d.bytes?' [HEX]':'');label.className=d.dirty?'dirty':'';let close=document.createElement('button');close.textContent='×';close.title=window.wnTranslate("Fermer ")+d.name;close.onclick=e=>{e.stopPropagation();run(()=>closeView(d,i));};t.append(label,close);bindTabDrag(t,pane,d);t.onclick=()=>switchTo(d,i);t.ondblclick=e=>{if(prefs.doubleClose&&!e.target.closest('button'))run(()=>closeView(d,i));};t.oncontextmenu=e=>{e.preventDefault();tabContext(e,d,i);};t.onkeydown=e=>{if(e.target===t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();switchTo(d,i);}};root.append(t);}}}
 function syncTitle48(){
  const name=active?active.name+(active.dirty?' *':''):'';
  const title=active?(active.dirty?'*':'')+active.name+' - WebNote++':'WebNote++';
@@ -154,11 +223,13 @@ async function localOpen(){if(window.showOpenFilePicker){try{for(const h of awai
 function markSaved(d){d.externalChanged=false;if(d.bytes)d.original=d.bytes.slice();else if(d.dirty||d.metaDirty)d.original=null;if(d.nasPath)rememberFile(d.nasPath);if(d.watch)encoded(d).arrayBuffer().then(a=>{d.watchBytes=new Uint8Array(a);});d.baseline=d.doc.changeGeneration(true);d.metaDirty=false;d.dirty=false;renderTabs();status();if(NAS&&prefs.sessions42)enqueue42(workspaceSnapshot(),true);}
 function downloaded(d,name=d.name){let u=URL.createObjectURL(encoded(d)),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);notify(trUi("Téléchargement demandé : ")+name);}
 async function localSaveAs(d=active){if(!d)return;if(window.showSaveFilePicker){try{let h=await showSaveFilePicker({suggestedName:d.name});let w=await h.createWritable();await w.write(encoded(d));await w.close();d.handle=h;d.nasPath=null;d.name=h.name;markSaved(d);return;}catch(e){if(e.name==='AbortError')return;if(e.name!=='SecurityError'&&e.name!=='NotAllowedError')throw e;}}let name=prompt(trUi("Nom du fichier à télécharger"),d.name);if(!name)return;name=name.replace(/[\\/]/g,'_');if(!d.nasPath)d.name=name;downloaded(d,name);renderTabs();status();}
-function saveAlert(d,error){
+function saveAlert(d,error,target=null){
  saveWorkspace();let dialog=$('saveWarning');if(!dialog){dialog=document.createElement('dialog');dialog.id='saveWarning';dialog.setAttribute('aria-labelledby','saveWarningTitle');document.body.append(dialog);}if(dialog.open)dialog.close();dialog.replaceChildren();
  let head=document.createElement('div');head.className='panelhead';let title=document.createElement('b');title.id='saveWarningTitle';title.textContent=trUi('Enregistrement impossible');let x=document.createElement('button');x.textContent='×';x.title=trUi('Fermer');x.onclick=()=>dialog.close();head.append(title,x);
- let body=document.createElement('div');body.className='save-warning-body';let msg=document.createElement('p');msg.textContent=trUi('La destination d’enregistrement est actuellement inaccessible.');let detail=document.createElement('p');detail.className='save-warning-detail';detail.textContent=(d.nasPath||d.name)+' — '+(error?.message||String(error));let info=document.createElement('p');info.textContent=trUi('Vos modifications sont conservées dans la session de travail.');body.append(msg,detail,info);
- let buttons=document.createElement('div');buttons.className='save-warning-buttons';const add=(label,fn,primary=false)=>{let b=document.createElement('button');b.type='button';b.textContent=trUi(label);if(primary)b.className='primary';b.onclick=()=>{dialog.close();run(fn);};buttons.append(b);};add('Annuler',()=>{});add('Télécharger une copie',()=>downloaded(d));if(NAS&&!connected)add('Connexion',()=>$('login').click(),true);else if(NAS)add('Enregistrer sous…',()=>nasSave(d,true),true);dialog.append(head,body,buttons);dialog.showModal();
+ let body=document.createElement('div');body.className='save-warning-body';let msg=document.createElement('p');msg.textContent=trUi('La destination d’enregistrement est actuellement inaccessible.');let detail=document.createElement('p');detail.className='save-warning-detail';if(error?.dsmCode===418)msg.textContent=trUi('DSM refuse le nom ou le chemin. Vérifiez le dossier et le nom du fichier.');
+ if(error?.dsmCode===1805)msg.textContent=trUi('Ce fichier existe déjà. Choisissez un autre nom.');
+ detail.textContent=(target?target.path+'/'+target.name:d.nasPath||d.name)+' — '+(error?.message||String(error));let info=document.createElement('p');info.textContent=trUi('Vos modifications sont conservées dans la session de travail.');body.append(msg,detail,info);
+ let buttons=document.createElement('div');buttons.className='save-warning-buttons';const add=(label,fn,primary=false)=>{let b=document.createElement('button');b.type='button';b.textContent=trUi(label);if(primary)b.className='primary';b.onclick=()=>{dialog.close();run(fn);};buttons.append(b);};add('Annuler',()=>{});add('Télécharger une copie',()=>downloaded(d));if(NAS&&!connected)add('Connexion',()=>$('login').click(),true);else if(NAS)add('Enregistrer sous…',()=>nasSave(d,true,target),true);dialog.append(head,body,buttons);dialog.showModal();
 }
 async function save(d=active){if(!d)return false;try{if(d.nasPath)return await nasSave(d,false);if(d.handle){let w=await d.handle.createWritable();await w.write(encoded(d));await w.close();markSaved(d);notify(trUi("Fichier enregistré."));return true;}if(NAS)return await nasSave(d,true);await localSaveAs(d);return !d.dirty;}catch(e){saveAlert(d,e);return false;}}
 async function saveAll(){for(const d of docs.filter(d=>d.dirty)){if(!await save(d))break;}}
@@ -174,7 +245,7 @@ function sidebar(){if(docks){docks.toggle('explorer');return;}let s=$('sidebar')
 function zoom(n){let el=cm.getWrapperElement();let sz=parseInt(getComputedStyle(el).fontSize);el.style.fontSize=Math.max(9,Math.min(32,sz+n))+'px';cm.refresh();updateToolbar();}
 function modal(title,build,action){let dialog=$('modal');dialog.classList.remove('wn-doc-manager-dialog');$('modalTitle').textContent=title;$('modalBody').replaceChildren();$('modalButtons').replaceChildren();build($('modalBody'));let c=document.createElement('button');c.type='button';c.onclick=()=>dialog.close();c.value='cancel';c.textContent=trUi("Annuler");let ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent=trUi("Valider");ok.onclick=()=>run(async()=>{if(ok.disabled)return;ok.disabled=true;try{await action();dialog.close();}finally{ok.disabled=false;}});$('modalButtons').append(c,ok);dialog.querySelector('form').onsubmit=e=>{e.preventDefault();ok.click();};dialog.showModal();} $('modal').onclick=e=>{if(e.target===$('modal')||e.target.closest('#modalClose'))$('modal').close();};
 function inputLabel(root,label,value=''){let l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.value=value;l.append(i);root.append(l);return i;}
-function about(){modal(trUi("À propos"),r=>{let p=document.createElement('p');p.className='note';p.textContent=trUi("WebNote++ v0.4.9 — prototype Web indépendant, inspiré de Notepad++. Éditeur CodeMirror 5.58.3 (MIT), embarqué localement. Icônes SVG redessinées pour WebNote++ ; licence GPL-3.0, code source fourni. Aucune extension Windows. Mode NAS : API native File Station. Aucun transfert vers un service externe.");if(NAS){
+function about(){modal(trUi("À propos"),r=>{let p=document.createElement('p');p.className='note';p.textContent=trUi("WebNote++ v0.4.11 — prototype Web indépendant, inspiré de Notepad++. Éditeur CodeMirror 5.58.3 (MIT), embarqué localement. Icônes SVG redessinées pour WebNote++ ; licence GPL-3.0, code source fourni. Aucune extension Windows. Mode NAS : API native File Station. Aucun transfert vers un service externe.");if(NAS){
  let state=trUi('Aucun chargement détecté dans ce navigateur');
  try{let last=JSON.parse(localStorage.getItem('wn-fs-1032'));if(last)state=last.stage+' · '+new Date(last.time).toLocaleString();}catch{}
  r.append(sEl('p',{},'File Station · 1032 — '+state));
@@ -224,8 +295,71 @@ async function nasBrowse(p='',initialData=null){if(!connected)throw Error(trUi("
 async function checkSession(){if(!NAS||sessionBusy)return;sessionBusy=true;try{token=readToken()||token;let rootData=await list('');rememberToken(token);if(!connected){connected=true;updateToolbar();connection48();await nasBrowse('',rootData);if(docks?.pressed('workfolder')){renderWorkfolder();if(workPath)run(()=>workLoad(workPath));}if(loginWindow&&!loginWindow.closed)loginWindow.close();homeInit40=initializeHome40(rootData);}await restoreWorkspace();run(open43);}catch(e){invalidate(false);}finally{sessionBusy=false;}}
 $('login').onclick=()=>{if(loginWindow&&!loginWindow.closed){loginWindow.focus();return;}loginWindow=window.open('/?launchApp=com.webnotepp.app','webnote-dsm-login','popup,width=1000,height=760');if(!loginWindow){notify(trUi("Autorisez les fenêtres contextuelles pour la connexion DSM."));return;}loginPoll=Date.now()+180000;};
 async function nasOpen(f,hex=false){if(!connected)throw Error(trUi("Session DSM requise."));if(f.additional?.size>MAX)throw Error(trUi("Fichier supérieur à 5 Mio."));if(docs.some(d=>d.nasPath===f.path)){let d=docs.find(d=>d.nasPath===f.path);switchTo(d);if(hex&&!d.bytes)await toHex(d);return;}let b=await api('SYNO.FileStation.Download','download',{path:JSON.stringify([f.path]),mode:'download'},2,true);if(!(b instanceof Blob))throw Error(trUi("Réponse de téléchargement invalide."));await openFile(new File([b],f.name),{nasPath:f.path,stamp:f.additional?.time?.mtime??null,hex});}
-async function upload(path,name,blob,overwrite){if(!connected)throw Error(trUi("Session DSM requise."));if(!apiInfo)await discover();guardAccount49();let s=spec('SYNO.FileStation.Upload',2),form=new FormData(),t=readToken()||token;for(const [k,v] of Object.entries({api:'SYNO.FileStation.Upload',version:s.version,method:'upload',path,create_parents:'false',overwrite:overwrite?'true':'false'}))form.append(k,v);if(t)form.append('SynoToken',t);form.append('file',blob,name);let r=await fetch(s.url,{method:'POST',body:form,headers:t?{'X-SYNO-TOKEN':t}:{},credentials:'same-origin',cache:'no-store',redirect:'error'});if(r.status===401||r.status===403)invalidate();let j=await r.json();if(!r.ok||!j.success){if([105,106,107,119].includes(j.error?.code))invalidate();throw Error(trUi("Enregistrement refusé par DSM : ")+(j.error?.code||r.status));}}
-async function nasSave(d=active,as=false){if(!d)return false;if(!connected){saveAlert(d,Error(trUi("Connectez-vous à DSM.")));return false;}if(!as&&d.nasPath){
+async function upload(path,name,blob,overwrite,createDocument=false){if(!connected)throw Error(trUi("Session DSM requise."));if(!apiInfo)await discover();guardAccount49();// Use the latest supported upload format for Save As only.
+ let s=spec('SYNO.FileStation.Upload',createDocument?3:2),form=new FormData(),t=readToken()||token;for(const [k,v] of Object.entries({api:'SYNO.FileStation.Upload',version:s.version,method:'upload',path,create_parents:'false',overwrite:overwrite?'true':'false'})){
+  // Omitting overwrite requests an error on collision. 'false' silently skips in v2.
+  if(createDocument&&k==='overwrite')continue;
+  form.append(k,v);
+ }if(t)form.append('SynoToken',t);if(createDocument){
+  const file=new File([blob],name,{type:'application/octet-stream'});
+  form.append('file',file);
+ }else form.append('file',blob,name);
+ let r=await fetch(s.url,{method:'POST',body:form,headers:t?{'X-SYNO-TOKEN':t}:{},credentials:'same-origin',cache:'no-store',redirect:'error'});if(r.status===401||r.status===403)invalidate();let j=await r.json();if(!r.ok||!j.success){if([105,106,107,119].includes(j.error?.code))invalidate();let err=Error(trUi("Enregistrement refusé par DSM : ")+(j.error?.code||r.status));
+ err.dsmCode=Number(j.error?.code);
+ throw err;}}
+function nasFolderPicker(body,input){
+ const wrap=sEl('section',{class:'nas-picker'});
+ const nav=sEl('div',{class:'nas-crumbs'}),rows=sEl('div',{class:'nas-rows'}),note=sEl('small',{'aria-live':'polite'});
+ const button=(label,action)=>{
+  const b=sEl('button',{type:'button'},label);
+  b.onclick=action;return b;
+ };
+ const go=button('→',()=>open(input.value));
+ go.title=trUi('Ouvrir');
+ input.parentElement.classList.add('nas-path');
+ input.after(go);
+ wrap.append(nav,rows,note);body.append(wrap);
+ let epoch=0;
+ function crumbs(path){
+  nav.replaceChildren(button('NAS',()=>open('')));
+  let dir='';
+  for(const name of path.split('/').filter(Boolean)){
+   dir+='/'+name;const dest=dir;
+   nav.append('›',button(name,()=>open(dest)));
+  }
+ }
+ async function open(path,offset=0){
+  path=path.trim().replace(/\/{2,}/g,'/').replace(/\/$/,'');
+  const id=++epoch;
+  if(!offset){
+   crumbs(path);input.value=path||'/';rows.replaceChildren();rows.scrollTop=0;
+   if(path)rows.append(button('↑  ..',()=>open(path.slice(0,path.lastIndexOf('/')))));
+  }
+  note.textContent='…';
+  try{
+   if(path&&!/^\/[^/]+/.test(path))throw Error(trUi('Chemin ou nom invalide.'));
+   const data=await list(path,offset);
+   if(id!==epoch||!wrap.isConnected)return;
+   const files=data.shares||data.files||[];
+   for(const f of files){
+    if(path&&!f.isdir)continue;
+    const dest=f.path||path+'/'+f.name;
+    const b=button('📁  '+f.name,()=>open(dest));
+    b.title=dest;b.dataset.directory=dest;rows.append(b);
+   }
+   const next=offset+files.length;
+   if(files.length&&next<Number(data.total)){
+    const more=button(trUi('Afficher la suite…'),()=>{more.remove();open(path,next);});
+    rows.append(more);
+   }
+   note.textContent=path||trUi('Dossiers partagés');
+  }catch(err){if(id===epoch)note.textContent=err.message;}
+ }
+ input.oninput=()=>{epoch++;rows.replaceChildren();crumbs('');note.textContent='';};
+ input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();open(input.value);}};
+ open(input.value);
+}
+async function nasSave(d=active,as=false,target=null){if(!d)return false;if(!connected){saveAlert(d,Error(trUi("Connectez-vous à DSM.")));return false;}if(!as&&d.nasPath){
  let checked42;
  try{
   checked42=new Uint8Array(await (await readBlob40(d.nasPath)).arrayBuffer());
@@ -233,7 +367,17 @@ async function nasSave(d=active,as=false){if(!d)return false;if(!connected){save
   else if(d.savedHash42)d.externalChanged=md5(checked42)!==d.savedHash42;
   if(d.externalChanged&&prefs.conflictWarning&&!d.bytes&&confirm(trUi('La version NAS a pu changer. Comparer les deux versions avant de décider ?'))){await compareSaved40();return false;}
  }catch(e){saveAlert(d,e);return false;}
- if(!confirm((d.externalChanged&&prefs.conflictWarning?trUi("Attention : modification externe détectée. Remplacer malgré tout le fichier sur le NAS ?"):trUi("Remplacer le fichier existant sur le NAS ?"))+'\n'+d.nasPath))return false;let i=d.nasPath.lastIndexOf('/');try{let blob=encoded(d),path=d.nasPath;await beforeSave40(d,blob);if(!equalBytes40(checked42,new Uint8Array(await (await readBlob40(path)).arrayBuffer())))throw Error(trUi('Le fichier NAS a changé pendant la sauvegarde. Réessayez après vérification.'));if(d.nasPath!==path)throw Error(trUi('Le chemin du document a changé.'));await upload(path.slice(0,i),path.slice(i+1),blob,true);d.savedHash42=md5(new Uint8Array(await blob.arrayBuffer()));if(!equalBytes40(new Uint8Array(await blob.arrayBuffer()),new Uint8Array(await encoded(d).arrayBuffer()))){d.dirty=true;renderTabs();status();notify(trUi('Version enregistrée ; les modifications plus récentes restent à enregistrer.'));return false;}}catch(e){saveAlert(d,e);return false;}markSaved(d);notify(trUi("Enregistré sur le NAS."));return true;}let p,n;modal(trUi("Enregistrer sur le NAS"),r=>{p=inputLabel(r,trUi("Dossier partagé ou sous-dossier"),(prefs.rememberFolder?folder||lastSaveFolder:'')||prefs.defaultFolder||'/');n=inputLabel(r,trUi("Nom du fichier"),d.name);},async()=>{let path=p.value.trim(),name=n.value.trim();if(!/^\/[^/]+/.test(path)||!name||/[\\/]/.test(name)||name==='.'||name==='..')throw Error(trUi("Chemin ou nom invalide."));try{await upload(path,name,encoded(d),false);}catch(e){$('modal').close();saveAlert(d,e);return;}d.nasPath=path.replace(/\/$/,'')+'/'+name;d.name=name;d.handle=null;lastSaveFolder=path;try{pathHistory49().setItem(historyKey49('wn-last-save-folder'),path);}catch{}markSaved(d);notify(trUi("Enregistré sur le NAS."));if(treeNodes.has(path))await nasBrowse(path);});return false;}
+ if(!confirm((d.externalChanged&&prefs.conflictWarning?trUi("Attention : modification externe détectée. Remplacer malgré tout le fichier sur le NAS ?"):trUi("Remplacer le fichier existant sur le NAS ?"))+'\n'+d.nasPath))return false;let i=d.nasPath.lastIndexOf('/');try{let blob=encoded(d),path=d.nasPath;await beforeSave40(d,blob);if(!equalBytes40(checked42,new Uint8Array(await (await readBlob40(path)).arrayBuffer())))throw Error(trUi('Le fichier NAS a changé pendant la sauvegarde. Réessayez après vérification.'));if(d.nasPath!==path)throw Error(trUi('Le chemin du document a changé.'));await upload(path.slice(0,i),path.slice(i+1),blob,true);d.savedHash42=md5(new Uint8Array(await blob.arrayBuffer()));if(!equalBytes40(new Uint8Array(await blob.arrayBuffer()),new Uint8Array(await encoded(d).arrayBuffer()))){d.dirty=true;renderTabs();status();notify(trUi('Version enregistrée ; les modifications plus récentes restent à enregistrer.'));return false;}}catch(e){saveAlert(d,e);return false;}markSaved(d);notify(trUi("Enregistré sur le NAS."));return true;}let p,n;modal(trUi("Enregistrer sur le NAS"),r=>{p=inputLabel(r,trUi("Dossier partagé ou sous-dossier"),target?.path||((prefs.rememberFolder&&folder!=='/'&&folder)||(prefs.rememberFolder&&lastSaveFolder)||prefs.defaultFolder||'/'));nasFolderPicker(r,p);n=inputLabel(r,trUi("Nom du fichier"),target?.name||d.name);},async()=>{
+ let clean=x=>x.trim().replace(/^[\u200b\u200e\u200f]+|[\u200b\u200e\u200f]+$/g,'').trim();
+ let path=clean(p.value).replace(/\\/g,'/').replace(/\/{2,}/g,'/').replace(/\/$/,'');
+ let name=clean(n.value);
+ for(const part of path.split('/').slice(1))validName(part);
+ validName(name);
+ if(!/^\/[^/]+/.test(path)||!name||/[\\/]/.test(name)||name==='.'||name==='..')throw Error(trUi("Chemin ou nom invalide."));try{
+  const data=encoded(d);
+  await upload(path,name,data,false,true);
+ }catch(e){$('modal').close();saveAlert(d,e,{path,name});return;}
+ d.nasPath=path.replace(/\/$/,'')+'/'+name;d.name=name;d.handle=null;lastSaveFolder=path;try{pathHistory49().setItem(historyKey49('wn-last-save-folder'),path);}catch{}markSaved(d);notify(trUi("Enregistré sur le NAS."));if(treeNodes.has(path))await nasBrowse(path);});return false;}
 
 const parentPath=p=>p.slice(0,p.lastIndexOf('/'));
 const isShare=n=>!parentPath(n.key);
